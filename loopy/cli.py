@@ -90,14 +90,13 @@ def create(ctx, command):
 
 @main.command()
 @click.option(
-    "--continue-on-failure", is_flag=True, default=False, help="Continue processing even if items fail"
+    "--continue-on-failure",
+    is_flag=True,
+    default=False,
+    help="Continue processing even if items fail",
 )
-@click.option(
-    "--include-failed", default=False, help="Re-run failed items"
-)
-@click.option(
-    "--limit", type=int, help="Limit number of items to process"
-)
+@click.option("--include-failed", default=False, help="Re-run failed items")
+@click.option("--limit", type=int, help="Limit number of items to process")
 @click.pass_context
 def run(ctx, continue_on_failure, include_failed, limit):
     """Run an existing loop."""
@@ -136,7 +135,6 @@ def delete(ctx):
 def cmd(ctx, command):
     """Update loop command."""
     loop_id = ctx.obj["loop_id"]
-
 
     cmd_str = " ".join(command)
     if "{}" not in cmd_str:
