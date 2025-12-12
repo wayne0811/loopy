@@ -67,7 +67,7 @@ class Loop:
         """Check if loop exists."""
         return self.session.get(LoopModel, self.loop_id) is not None
 
-    def run(self, continue_on_failure: bool = False, include_failed: bool = False,timeout: Optional[int] = None):
+    def run(self, continue_on_failure: bool = False, include_failed: bool = False, timeout: Optional[int] = None, limit: Optional[int] = None):
         """Execute the loop."""
         loop_model = self.session.get(LoopModel, self.loop_id)
         if not loop_model:
@@ -77,6 +77,9 @@ class Loop:
         pending_items = [
             item for item in loop_model.items if item.status in statuses
         ]
+
+        if limit is not None:
+            pending_items = pending_items[:limit]
 
         if not pending_items:
             print(f"No pending items for loop {self.loop_id}")

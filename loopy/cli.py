@@ -95,13 +95,16 @@ def create(ctx, command):
 @click.option(
     "--include-failed", default=False, help="Re-run failed items"
 )
+@click.option(
+    "--limit", type=int, help="Limit number of items to process"
+)
 @click.pass_context
-def run(ctx, continue_on_failure, include_failed):
+def run(ctx, continue_on_failure, include_failed, limit):
     """Run an existing loop."""
     loop_id = ctx.obj["loop_id"]
 
     loop = Loop(loop_id, db_path=ctx.obj["db_path"])
-    success = loop.run(continue_on_failure, include_failed)
+    success = loop.run(continue_on_failure, include_failed, limit=limit)
     sys.exit(0 if success else 1)
 
 
