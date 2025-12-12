@@ -19,7 +19,7 @@ def handler(signum, frame):
 signal.signal(signal.SIGTERM, handler)
 
 
-@click.group(invoke_without_command=True)
+@click.group(invoke_without_command=True, context_settings={"show_default": True})
 @click.option("--id", "loop_id", envvar="LOOPY_ID", help="Loop identifier")
 @click.option("--db", "db_path", envvar="LOOPY_DB", help="Database path")
 @click.pass_context
@@ -72,9 +72,9 @@ def create(ctx, command):
     """Create a new loop."""
     loop_id = ctx.obj["loop_id"]
 
-    if "{}" not in command:
-        command = list(command) + ["{}"]
     cmd_str = " ".join(command)
+    if "{}" not in cmd_str:
+        cmd_str += " {}"
 
     # Read items from stdin
     click.echo("Reading items from standard input", err=True)
@@ -90,15 +90,20 @@ def create(ctx, command):
 
 @main.command()
 @click.option(
-    "--continue-on-failure", is_flag=True, help="Continue processing even if items fail"
+    "--continue-on-failure",
+    is_flag=True,
+    default=False,
+    help="Continue processing even if items fail",
 )
+@click.option("--include-failed", default=False, help="Re-run failed items")
+@click.option("--limit", type=int, help="Limit number of items to process")
 @click.pass_context
-def run(ctx, continue_on_failure):
+def run(ctx, continue_on_failure, include_failed, limit):
     """Run an existing loop."""
     loop_id = ctx.obj["loop_id"]
 
     loop = Loop(loop_id, db_path=ctx.obj["db_path"])
-    success = loop.run(continue_on_failure)
+    success = loop.run(continue_on_failure, include_failed, limit=limit)
     sys.exit(0 if success else 1)
 
 
@@ -131,9 +136,9 @@ def cmd(ctx, command):
     """Update loop command."""
     loop_id = ctx.obj["loop_id"]
 
-    if "{}" not in command:
-        command = list(command) + ["{}"]
     cmd_str = " ".join(command)
+    if "{}" not in cmd_str:
+        cmd_str += " {}"
     loop = Loop(loop_id, db_path=ctx.obj["db_path"])
     loop.update_command(cmd_str)
     click.echo(f"Loop {loop_id} command updated")
