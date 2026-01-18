@@ -17,8 +17,8 @@ uvx: `uvx loopy`
 - Loop items are ingested from standard input.
 - Normally, the loop runs as if running a `while ... ; do ... ; done` loop.
 - If unsuccessful, execution is stopped.
-  The next invocation of Loopy will continue with the last iteration.
-  Alternatively, Loopy can continue with all iterations regardless of command status, and future iterations will only re-run the failed items.
+  The next invocation of Loopy will continue with the last loop iteration.
+  Alternatively, Loopy can iterate over all items regardless of command status, and future invocations will only re-run the failed items.
 
 ## Example Commands
 
